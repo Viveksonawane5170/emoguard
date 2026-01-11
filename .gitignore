@@ -1,0 +1,11 @@
+# Ignore venv
+venv/
+__pycache__/
+*.pyc
+
+# Ignore env/config secrets
+.env
+config.py
+
+# OS
+.DS_Store

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>EmoGuard Dashboard</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="container">
+    <h1>🚗 EmoGuard - Driver Safety Monitor</h1>
+    <p class="subtitle">Real-time emotion + blink detection</p>
+
+    <div class="grid">
+      <div class="card camera-card">
+        <h2>Live Camera</h2>
+        <img src="{{ url_for('video_feed') }}" class="video" />
+      </div>
+
+      <div class="card stats-card">
+        <h2>Live Stats</h2>
+
+        <div class="stat-row">
+          <span>Emotion</span>
+          <b id="emotion">--</b>
+        </div>
+
+        <div class="stat-row">
+          <span>Blinks</span>
+          <b id="blinks">--</b>
+        </div>
+
+        <div class="stat-row">
+          <span>EAR</span>
+          <b id="ear">--</b>
+        </div>
+
+        <div class="stat-row">
+          <span>Drowsy</span>
+          <b id="drowsy">--</b>
+        </div>
+
+        <div class="stat-row">
+          <span>Alert</span>
+          <b id="alert">--</b>
+        </div>
+
+        <div class="msg" id="message">Starting...</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    async function fetchStats() {
+      try {
+        const res = await fetch("/stats");
+        const data = await res.json();
+
+        document.getElementById("emotion").innerText = data.emotion;
+        document.getElementById("blinks").innerText = data.blink_count;
+        document.getElementById("ear").innerText = data.ear.toFixed(3);
+
+        document.getElementById("drowsy").innerText = data.drowsy ? "YES" : "NO";
+        document.getElementById("drowsy").className = data.drowsy ? "danger" : "safe";
+
+        document.getElementById("alert").innerText = data.alert_sent ? "SENT ✅" : "NO";
+        document.getElementById("alert").className = data.alert_sent ? "danger" : "safe";
+
+        document.getElementById("message").innerText = data.message;
+      } catch (e) {
+        document.getElementById("message").innerText = "Error fetching stats...";
+      }
+    }
+
+    setInterval(fetchStats, 500);
+    fetchStats();
+  </script>
+</body>
+</html>
